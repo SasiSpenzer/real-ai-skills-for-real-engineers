@@ -176,7 +176,9 @@ The scope in each subject (`fix(<app>): ...`) says which app the commit belongs 
 
 ```bash
 TODAY=$(date -u +%F)
-glab api "events?after=$(date -u -d "$TODAY -1 day" +%F)&per_page=100" \
+# GNU date (Linux, Git Bash) takes -d; BSD date (macOS) takes -v.
+YESTERDAY=$(date -u -d yesterday +%F 2>/dev/null || date -u -v-1d +%F)
+glab api "events?after=$YESTERDAY&per_page=100" \
 | node -pe "
   JSON.parse(require('fs').readFileSync(0,'utf8'))
     .filter(e => e.created_at.startsWith('$TODAY'))
